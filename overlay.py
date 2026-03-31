@@ -6,6 +6,8 @@ Shows signature identification results on top of the game.
 
 import tkinter as tk
 from typing import List, Dict, Any, Optional, Tuple, Callable
+import threading
+import pyttsx3
 
 
 class OverlayPopup:
@@ -29,6 +31,8 @@ class OverlayPopup:
         position: Tuple[int, int] = None,
         duration: int = 10,
         scale: float = 1.0,
+        speak: bool = False,
+        log_callback: Optional[Callable[[str], None]] = None,
     ):
         """
         Initialize overlay.
@@ -39,11 +43,15 @@ class OverlayPopup:
             position: (x, y) tuple for top-left corner, or None for center
             duration: seconds to display
             scale: font/size scale factor (0.5 to 2.0)
+            speak: whether to speak the popup contents
+            log_callback: optional callback for logging messages
         """
         self._root = root
         self.position = position  # (x, y) tuple
         self.duration = duration
         self.scale = max(0.5, min(2.0, scale))  # Clamp to valid range
+        self.speak = speak
+        self.log_callback = log_callback
         self.window: Optional[tk.Toplevel] = None
         self._after_id = None
     
@@ -80,6 +88,61 @@ class OverlayPopup:
         
         # Schedule hide using Tkinter's after() - thread safe
         self._after_id = self.window.after(self.duration * 1000, self._hide)
+        
+        # Speak contents if enabled
+        if self.speak:
+            threading.Thread(target=self._speak, args=(signature, matches), daemon=True).start()
+    
+    def _speak(self, signature: int, matches: List[Dict[str, Any]]):
+        """Speak the popup contents using TTS."""
+        try:
+            engine = pyttsx3.init()
+            text = f"Signature: {signature:,}."
+            if matches:
+                match = matches[0]
+                name = match.get('name', 'Unknown')
+                text += f" {name}."
+                category = match.get('category', '')
+                if category == 'ship_mining' or match.get('type') == 'ship_mining':
+                    tier = match.get('tier', '').capitalize()
+                    text += f" Ship mining, {tier} tier."
+                elif category == 'space_deposit':
+                    text += " Space deposit."
+                elif category == 'surface_deposit':
+                    text += " Surface deposit."
+                elif match.get('type') == 'ground_deposit':
+                    variant = match.get('variant', '')
+                    if variant == 'small':
+                        text += " Hand mining deposit."
+                    else:
+                        text += " ROC mining deposit."
+                elif match.get('type') == 'salvage':
+                    text += " Salvage target."
+                elif match.get('type') == 'salvage_debris':
+                    text += " Salvage debris."
+                elif match.get('type') == 'known':
+                    text += " Known location."
+                single_mineral = match.get('single_mineral', False)
+                if single_mineral:
+                    mineral = match.get('mineral')
+                    if mineral:
+                        text += f" Single mineral: {mineral}."
+                    else:
+                        possible = match.get('possible_minerals', [])
+                        if possible:
+                            text += f" Possible minerals: {', '.join(possible[:3])}."
+                        else:
+                            text += " Single mineral purity."
+            else:
+                text += " No matches found."
+            if self.log_callback:
+                self.log_callback(f"🔊 Speaking: {text}")
+            engine.say(text)
+            engine.runAndWait()
+        except Exception as e:
+            if self.log_callback:
+                self.log_callback(f"TTS error: {e}")
+            print(f"TTS error: {e}")
     
     def _scaled_font(self, family: str, base_size: int, weight: str = "") -> tuple:
         """Return a font tuple scaled by the scale factor."""

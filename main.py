@@ -618,6 +618,51 @@ class SCSignatureScannerApp:
         )
         self.scale_display.pack(side=tk.LEFT, padx=(10, 0))
         
+        # === Row 3: Speak Popup ===
+        row3 = tk.Frame(settings_content, bg=colors['bg_main'])
+        row3.pack(fill=tk.X, pady=(0, 10))
+        
+        speak_frame = tk.Frame(row3, bg=colors['bg_main'])
+        speak_frame.pack(fill=tk.BOTH, expand=True)
+        
+        speak_label = tk.Label(
+            speak_frame,
+            text="SPEAK POPUP",
+            bg=colors['bg_main'],
+            fg=colors['accent_primary'],
+            font=fonts['subheading']
+        )
+        speak_label.pack(anchor=tk.W, pady=(0, 5))
+        
+        speak_border = tk.Frame(speak_frame, bg=colors['border'])
+        speak_border.pack(fill=tk.BOTH, expand=True)
+        
+        speak_inner = tk.Frame(speak_border, bg=colors['bg_light'], padx=12, pady=10)
+        speak_inner.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
+        
+        speak_desc = tk.Label(
+            speak_inner,
+            text="Speak popup contents using text-to-speech",
+            bg=colors['bg_light'],
+            fg=colors['text_muted'],
+            font=fonts['small']
+        )
+        speak_desc.pack(anchor=tk.W, pady=(0, 6))
+        
+        self.speak_var = tk.BooleanVar(value=False)
+        speak_check = tk.Checkbutton(
+            speak_inner,
+            text="Enable speech",
+            variable=self.speak_var,
+            bg=colors['bg_light'],
+            fg=colors['text_primary'],
+            font=fonts['body'],
+            selectcolor=colors['bg_dark'],
+            activebackground=colors['bg_light'],
+            activeforeground=colors['text_primary']
+        )
+        speak_check.pack(anchor=tk.W)
+        
         # === Row 5: Debug Output Folder (full width) ===
         row5 = tk.Frame(settings_content, bg=colors['bg_main'])
         row5.pack(fill=tk.X, pady=(0, 10))
@@ -1096,6 +1141,8 @@ class SCSignatureScannerApp:
             position=self.overlay_position,
             duration=self.duration_var.get(),
             scale=self.scale_var.get(),
+            speak=self.speak_var.get(),
+            log_callback=self._log,
         )
         
         self.is_monitoring = True
@@ -1190,6 +1237,8 @@ class SCSignatureScannerApp:
                 position=self.overlay_position,
                 duration=self.duration_var.get(),
                 scale=self.scale_var.get(),
+                speak=self.speak_var.get(),
+                log_callback=self._log,
             )
         self.overlay.show(sig, matches)
     
@@ -1258,6 +1307,8 @@ class SCSignatureScannerApp:
             position=self.overlay_position,
             duration=self.duration_var.get(),
             scale=self.scale_var.get(),
+            speak=self.speak_var.get(),
+            log_callback=self._log,
         )
         
         test_signature = 3900
@@ -1550,6 +1601,7 @@ class SCSignatureScannerApp:
             self.duration_var.set(cfg.get('popup_duration', 10))
             self.scale_var.set(cfg.get('popup_scale', 1.0))
             self.debug_var.set(cfg.get('debug_mode', False))
+            self.speak_var.set(cfg.get('speak_popup', False))
             
             # Load debug folder
             debug_folder = cfg.get('debug_folder', '')
@@ -1584,6 +1636,7 @@ class SCSignatureScannerApp:
             'popup_scale': self.scale_var.get(),
             'debug_mode': self.debug_var.get(),
             'debug_folder': self.debug_folder_var.get(),
+            'speak_popup': self.speak_var.get(),
         })
         
         if self.overlay_position:
