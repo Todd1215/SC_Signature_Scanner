@@ -8,15 +8,13 @@ Real-time signature identification tool for Star Citizen. Monitors your screensh
 **Author:** Mallachi
 **Game Version:** Star Citizen 4.7+
 
----
-
 ## Screenshots
 
 **Main Scanner window** — Set your Star Citizen screenshot folder, start/stop monitoring, and watch the detection log update in real time as screenshots are processed.
 
 <img src="Images/Mainpage.png" width="600" alt="Main Scanner Window">
 
-**Settings tab** — Configure the scan region coordinates, overlay position, popup duration and scale, debug output folder, and save your settings.
+**Settings tab** — Configure the scan region coordinates, overlay position, popup duration and scale, Speak popup window, debug output folder, and save your settings.
 
 <img src="Images/Settings.png" width="600" alt="Settings Tab">
 
@@ -65,6 +63,7 @@ Real-time signature identification tool for Star Citizen. Monitors your screensh
 - **Custom Debug Folder** — Choose where debug images are saved
 - **Test Popup** — Preview overlay appearance with sample data
 - **Splash Screen** — Loading progress display during startup
+- **Text-To-Speech** — Speak the contents of the popup window
 
 ---
 
